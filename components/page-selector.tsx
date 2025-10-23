@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Download, CheckSquare, Square } from 'lucide-react';
+import { Download, CheckSquare, Square, FileText } from 'lucide-react';
 import { toast } from 'sonner';
 
 interface PageSelectorProps {
@@ -59,45 +59,51 @@ export function PageSelector({
 
   return (
     <Card className="p-4 sm:p-6">
-      <div className="space-y-3 sm:space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-0">
-          <h3 className="text-base sm:text-lg font-semibold">페이지 선택</h3>
+      <div className="space-y-4 sm:space-y-6">
+        {/* 헤더 */}
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h3 className="text-lg sm:text-xl font-semibold">분할된 페이지</h3>
+            <p className="text-sm text-muted-foreground">
+              원하는 페이지를 선택하여 개별 다운로드하거나 전체를 ZIP으로 다운로드하세요
+            </p>
+          </div>
           <div className="flex items-center space-x-2">
             <Button
               variant="outline"
               size="sm"
               onClick={handleSelectAll}
-              className="flex items-center space-x-1 sm:space-x-2 text-xs sm:text-sm"
+              className="flex items-center space-x-2"
             >
               {isAllSelected ? (
-                <CheckSquare className="h-3 w-3 sm:h-4 sm:w-4" />
+                <CheckSquare className="h-4 w-4" />
               ) : isPartiallySelected ? (
-                <CheckSquare className="h-3 w-3 sm:h-4 sm:w-4" />
+                <CheckSquare className="h-4 w-4" />
               ) : (
-                <Square className="h-3 w-3 sm:h-4 sm:w-4" />
+                <Square className="h-4 w-4" />
               )}
-              <span className="hidden sm:inline">
+              <span>
                 {isAllSelected ? '전체 해제' : '전체 선택'}
-              </span>
-              <span className="sm:hidden">
-                {isAllSelected ? '해제' : '선택'}
               </span>
             </Button>
           </div>
         </div>
 
-        <div className="text-xs sm:text-sm text-muted-foreground">
-          {selectedPages.size}개 페이지 선택됨 (총 {pages.length}개)
+        {/* 선택 상태 표시 */}
+        <div className="flex items-center justify-between p-3 bg-muted rounded-lg">
+          <span className="text-sm font-medium">
+            {selectedPages.size}개 페이지 선택됨 (총 {pages.length}개)
+          </span>
         </div>
 
-        {/* 페이지 그리드 */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2 sm:gap-3" role="grid" aria-label="PDF 페이지 선택">
+        {/* 페이지 썸네일 그리드 */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4" role="grid" aria-label="PDF 페이지 선택">
           {pages.map((_, index) => (
             <div
               key={index}
-              className={`relative border-2 rounded-lg p-2 sm:p-3 cursor-pointer transition-all focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 ${
+              className={`group relative border-2 rounded-lg p-3 cursor-pointer transition-all hover:shadow-md focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 ${
                 selectedPages.has(index)
-                  ? 'border-blue-500 bg-blue-50 dark:bg-blue-950'
+                  ? 'border-primary bg-primary/5 shadow-md'
                   : 'border-gray-200 hover:border-gray-300 dark:border-gray-700'
               }`}
               onClick={() => handlePageToggle(index)}
@@ -112,43 +118,69 @@ export function PageSelector({
               aria-label={`페이지 ${index + 1}, ${selectedPages.has(index) ? '선택됨' : '선택되지 않음'}`}
               aria-selected={selectedPages.has(index)}
             >
-              <div className="flex flex-col items-center space-y-1 sm:space-y-2">
-                <Checkbox
-                  checked={selectedPages.has(index)}
-                  onChange={() => handlePageToggle(index)}
-                  className="self-start"
-                  aria-label={`페이지 ${index + 1} 선택`}
-                />
-                <div className="w-full h-12 sm:h-16 lg:h-20 bg-gray-100 dark:bg-gray-800 rounded flex items-center justify-center">
-                  <span className="text-xs text-gray-500" aria-hidden="true">페이지 {index + 1}</span>
+              <div className="flex flex-col items-center space-y-2">
+                {/* 체크박스 */}
+                <div className="absolute top-2 left-2">
+                  <Checkbox
+                    checked={selectedPages.has(index)}
+                    onChange={() => handlePageToggle(index)}
+                    className="bg-white/90"
+                    aria-label={`페이지 ${index + 1} 선택`}
+                  />
                 </div>
-                <span className="text-xs font-medium">페이지 {index + 1}</span>
+
+                {/* 썸네일 영역 */}
+                <div className="w-full h-20 sm:h-24 bg-gray-100 dark:bg-gray-800 rounded-md flex items-center justify-center border">
+                  <FileText className="h-8 w-8 text-gray-400" aria-hidden="true" />
+                </div>
+
+                {/* 페이지 번호 */}
+                <div className="text-center">
+                  <span className="text-sm font-medium">페이지 {index + 1}</span>
+                </div>
+
+                {/* 다운로드 버튼 (호버 시 표시) */}
+                <div className="opacity-0 group-hover:opacity-100 transition-opacity">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="h-8 px-2 text-xs"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      const selectedPagesArray = [index];
+                      const selectedPagesData = [pages[index]];
+                      onDownloadSelected(selectedPagesData, selectedPagesArray);
+                      toast.success(`페이지 ${index + 1}이 다운로드되었습니다.`);
+                    }}
+                  >
+                    <Download className="h-3 w-3 mr-1" />
+                    다운로드
+                  </Button>
+                </div>
               </div>
             </div>
           ))}
         </div>
 
         {/* 다운로드 버튼들 */}
-        <div className="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-2 pt-3 sm:pt-4 border-t">
+        <div className="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-3 pt-4 border-t">
           <Button
             onClick={handleDownloadSelected}
             disabled={selectedPages.size === 0}
-            className="flex-1 text-xs sm:text-sm"
+            className="flex-1"
             aria-label={`선택된 ${selectedPages.size}개 페이지 다운로드`}
           >
-            <Download className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" aria-hidden="true" />
-            <span className="hidden sm:inline">선택된 페이지 다운로드 ({selectedPages.size}개)</span>
-            <span className="sm:hidden">선택 다운로드 ({selectedPages.size}개)</span>
+            <Download className="h-4 w-4 mr-2" />
+            선택된 페이지 다운로드 ({selectedPages.size}개)
           </Button>
           <Button
             onClick={onDownloadAllAsZip}
             variant="outline"
-            className="flex-1 text-xs sm:text-sm"
+            className="flex-1"
             aria-label="모든 페이지를 ZIP 파일로 다운로드"
           >
-            <Download className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" aria-hidden="true" />
-            <span className="hidden sm:inline">전체 ZIP 다운로드</span>
-            <span className="sm:hidden">전체 ZIP</span>
+            <Download className="h-4 w-4 mr-2" />
+            전체 ZIP 다운로드
           </Button>
         </div>
       </div>

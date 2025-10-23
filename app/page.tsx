@@ -16,30 +16,21 @@ export default function Home() {
   const [splitResult, setSplitResult] = useState<SplitResult | null>(null);
   const [originalFile, setOriginalFile] = useState<File | null>(null);
 
-  const handleFileSelect = (file: File) => {
+  const handleFileSelect = async (file: File) => {
     console.log('파일 선택됨:', file.name);
     setOriginalFile(file);
-  };
-
-  const handlePDFInfoLoad = (info: PDFInfo) => {
-    setPdfInfo(info);
-    setProcessingState({ status: 'idle', progress: 0 });
-    setSplitResult(null);
-  };
-
-  const handleStartProcessing = async () => {
-    if (!originalFile) return;
-
+    
+    // 파일 선택 즉시 처리 시작
     try {
       setProcessingState({ status: 'processing', progress: 0 });
       
       // 메모리 사용량 체크
-      if (originalFile.size > 30 * 1024 * 1024) { // 30MB 이상
+      if (file.size > 30 * 1024 * 1024) { // 30MB 이상
         toast.info('대용량 파일 처리 중입니다. 잠시만 기다려주세요...');
       }
       
       // PDF 로드
-      const pdfDoc = await loadPDF(originalFile);
+      const pdfDoc = await loadPDF(file);
       
       // PDF 분할 (배치 처리로 메모리 최적화)
       const pages = await splitPDFPages(pdfDoc, (progress) => {
@@ -49,7 +40,7 @@ export default function Home() {
       // 결과 저장
       setSplitResult({
         pages,
-        fileName: originalFile.name
+        fileName: file.name
       });
       
       setProcessingState({ status: 'completed', progress: 100 });
@@ -64,6 +55,10 @@ export default function Home() {
       });
       toast.error(errorMessage);
     }
+  };
+
+  const handlePDFInfoLoad = (info: PDFInfo) => {
+    setPdfInfo(info);
   };
 
   const handleDownloadSelectedPages = (selectedPages: Uint8Array[], selectedIndices: number[]) => {
@@ -96,6 +91,13 @@ export default function Home() {
     }
   };
 
+  const handleReset = () => {
+    setPdfInfo(null);
+    setProcessingState({ status: 'idle', progress: 0 });
+    setSplitResult(null);
+    setOriginalFile(null);
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-800">
       <div className="container mx-auto px-4 py-4 sm:py-6 lg:py-8">
@@ -109,36 +111,25 @@ export default function Home() {
               PDF 파일을 개별 페이지로 분할하여 다운로드하세요. 
               간단하고 빠르게 PDF를 관리할 수 있습니다.
             </p>
-            
-            {/* 사용법 안내 */}
-            <section className="mt-4 p-3 sm:p-4 bg-blue-50 dark:bg-blue-950/20 border border-blue-200 dark:border-blue-800 rounded-lg max-w-3xl mx-auto" aria-labelledby="usage-guide">
-              <h2 id="usage-guide" className="text-sm sm:text-base font-semibold text-blue-900 dark:text-blue-100 mb-2">
-                사용법 안내
-              </h2>
-              <ul className="text-xs sm:text-sm text-blue-800 dark:text-blue-200 space-y-1" role="list">
-                <li>• PDF 파일을 드래그하거나 클릭하여 업로드하세요</li>
-                <li>• 파일 크기는 최대 50MB까지 지원됩니다</li>
-                <li>• 암호화된 PDF는 지원하지 않습니다</li>
-                <li>• 분할 후 원하는 페이지만 선택하여 다운로드할 수 있습니다</li>
-              </ul>
-            </section>
           </header>
 
           {/* 메인 컨텐츠 */}
           <main className="space-y-4 sm:space-y-6" role="main">
-            <FileUpload
-              onFileSelect={handleFileSelect}
-              onPDFInfoLoad={handlePDFInfoLoad}
-              disabled={processingState.status === 'processing'}
-            />
+            {!pdfInfo && processingState.status === 'idle' && (
+              <FileUpload
+                onFileSelect={handleFileSelect}
+                onPDFInfoLoad={handlePDFInfoLoad}
+                disabled={processingState.status === 'processing'}
+              />
+            )}
 
             <PDFProcessor
               pdfInfo={pdfInfo}
               processingState={processingState}
               splitResult={splitResult}
-              onStartProcessing={handleStartProcessing}
               onDownloadSelectedPages={handleDownloadSelectedPages}
               onDownloadAllAsZip={handleDownloadAllAsZip}
+              onReset={handleReset}
             />
           </main>
 

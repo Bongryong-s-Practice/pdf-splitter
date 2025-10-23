@@ -3,7 +3,7 @@
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import { FileText, Download } from 'lucide-react';
+import { FileText, Download, RotateCcw } from 'lucide-react';
 import { PDFInfo, ProcessingState, SplitResult } from '@/types';
 import { PageSelector } from './page-selector';
 
@@ -11,103 +11,118 @@ interface PDFProcessorProps {
   pdfInfo: PDFInfo | null;
   processingState: ProcessingState;
   splitResult: SplitResult | null;
-  onStartProcessing: () => void;
   onDownloadSelectedPages: (selectedPages: Uint8Array[], selectedIndices: number[]) => void;
   onDownloadAllAsZip: () => void;
+  onReset: () => void;
 }
 
 export function PDFProcessor({
   pdfInfo,
   processingState,
   splitResult,
-  onStartProcessing,
   onDownloadSelectedPages,
   onDownloadAllAsZip,
+  onReset,
 }: PDFProcessorProps) {
-  if (!pdfInfo) {
-    return null;
-  }
-
   const isProcessing = processingState.status === 'processing';
   const isCompleted = processingState.status === 'completed';
   const hasError = processingState.status === 'error';
 
-  return (
-    <Card className="p-4 sm:p-6">
-      <div className="space-y-3 sm:space-y-4">
-        <div className="flex items-center space-x-2">
-          <FileText className="h-4 w-4 sm:h-5 sm:w-5" />
-          <h3 className="text-base sm:text-lg font-semibold">PDF 정보</h3>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 text-xs sm:text-sm">
-          <div className="space-y-1">
-            <span className="text-muted-foreground">파일명:</span>
-            <p className="font-medium truncate">{pdfInfo.name}</p>
+  // 처리 중일 때만 진행률 표시
+  if (isProcessing) {
+    return (
+      <Card className="p-6 sm:p-8">
+        <div className="space-y-4 text-center">
+          <div className="flex items-center justify-center space-x-2">
+            <FileText className="h-5 w-5 sm:h-6 sm:w-6" />
+            <h3 className="text-lg sm:text-xl font-semibold">PDF 분할 중...</h3>
           </div>
-          <div className="space-y-1">
-            <span className="text-muted-foreground">크기:</span>
-            <p className="font-medium">{(pdfInfo.size / 1024 / 1024).toFixed(2)} MB</p>
-          </div>
-          <div className="space-y-1">
-            <span className="text-muted-foreground">페이지 수:</span>
-            <p className="font-medium">{pdfInfo.pageCount} 페이지</p>
-          </div>
-          <div className="space-y-1">
-            <span className="text-muted-foreground">수정일:</span>
-            <p className="font-medium">{pdfInfo.lastModified.toLocaleDateString()}</p>
-          </div>
-        </div>
-
-        {isProcessing && (
-          <div className="space-y-2" role="status" aria-live="polite">
-            <div className="flex items-center justify-between text-xs sm:text-sm">
-              <span>PDF 분할 진행 중...</span>
-              <span aria-label={`진행률 ${processingState.progress}퍼센트`}>{processingState.progress}%</span>
+          
+          <div className="space-y-3" role="status" aria-live="polite">
+            <div className="flex items-center justify-between text-sm sm:text-base">
+              <span>진행률</span>
+              <span aria-label={`진행률 ${processingState.progress}퍼센트`} className="font-medium">
+                {processingState.progress}%
+              </span>
             </div>
             <Progress 
               value={processingState.progress} 
-              className="w-full" 
+              className="w-full h-3" 
               aria-label={`PDF 분할 진행률: ${processingState.progress}%`}
             />
+            <p className="text-sm text-muted-foreground">
+              PDF 파일을 개별 페이지로 분할하고 있습니다...
+            </p>
           </div>
-        )}
+        </div>
+      </Card>
+    );
+  }
 
-        {hasError && (
-          <div className="p-2 sm:p-3 bg-destructive/10 border border-destructive/20 rounded-lg" role="alert" aria-live="assertive">
-            <p className="text-xs sm:text-sm text-destructive">
+  // 에러 상태
+  if (hasError) {
+    return (
+      <Card className="p-6 sm:p-8">
+        <div className="space-y-4 text-center">
+          <div className="p-4 bg-destructive/10 border border-destructive/20 rounded-lg" role="alert" aria-live="assertive">
+            <p className="text-sm sm:text-base text-destructive">
               {processingState.message || '처리 중 오류가 발생했습니다.'}
             </p>
           </div>
-        )}
+          <Button onClick={onReset} variant="outline" className="w-full">
+            <RotateCcw className="h-4 w-4 mr-2" />
+            다시 시도
+          </Button>
+        </div>
+      </Card>
+    );
+  }
 
-        {isCompleted && splitResult && (
+  // 완료 상태 - 썸네일 그리드 표시
+  if (isCompleted && splitResult) {
+    return (
+      <div className="space-y-4 sm:space-y-6">
+        <Card className="p-4 sm:p-6">
           <div className="space-y-3 sm:space-y-4">
-            <div className="p-2 sm:p-3 bg-green-50 border border-green-200 rounded-lg" role="status" aria-live="polite">
-              <p className="text-xs sm:text-sm text-green-700">
-                PDF 분할이 완료되었습니다! {pdfInfo.pageCount}개의 페이지가 생성되었습니다.
+            <div className="flex items-center justify-between">
+              <div className="flex items-center space-x-2">
+                <FileText className="h-4 w-4 sm:h-5 sm:w-5" />
+                <h3 className="text-base sm:text-lg font-semibold">분할 완료</h3>
+              </div>
+              <Button onClick={onReset} variant="outline" size="sm">
+                <RotateCcw className="h-4 w-4 mr-2" />
+                새 파일
+              </Button>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 text-xs sm:text-sm">
+              <div className="space-y-1">
+                <span className="text-muted-foreground">파일명:</span>
+                <p className="font-medium truncate">{splitResult.fileName}</p>
+              </div>
+              <div className="space-y-1">
+                <span className="text-muted-foreground">생성된 페이지:</span>
+                <p className="font-medium">{splitResult.pages.length}개</p>
+              </div>
+            </div>
+
+            <div className="p-3 bg-green-50 border border-green-200 rounded-lg" role="status" aria-live="polite">
+              <p className="text-sm text-green-700">
+                PDF 분할이 완료되었습니다! {splitResult.pages.length}개의 페이지가 생성되었습니다.
               </p>
             </div>
-            
-            <PageSelector
-              pages={splitResult.pages}
-              fileName={splitResult.fileName}
-              onDownloadSelected={onDownloadSelectedPages}
-              onDownloadAllAsZip={onDownloadAllAsZip}
-            />
           </div>
-        )}
-
-        {!isProcessing && !isCompleted && !hasError && (
-          <Button 
-            onClick={onStartProcessing} 
-            className="w-full text-sm sm:text-base"
-            aria-label="PDF 분할 프로세스 시작"
-          >
-            PDF 분할 시작
-          </Button>
-        )}
+        </Card>
+        
+        <PageSelector
+          pages={splitResult.pages}
+          fileName={splitResult.fileName}
+          onDownloadSelected={onDownloadSelectedPages}
+          onDownloadAllAsZip={onDownloadAllAsZip}
+        />
       </div>
-    </Card>
-  );
+    );
+  }
+
+  return null;
 }
