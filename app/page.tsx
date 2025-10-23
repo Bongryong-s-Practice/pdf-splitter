@@ -1,103 +1,153 @@
-import Image from "next/image";
+'use client';
+
+import { useState } from 'react';
+import { FileUpload } from '@/components/file-upload';
+import { PDFProcessor } from '@/components/pdf-processor';
+import { PDFInfo, ProcessingState, SplitResult } from '@/types';
+import { loadPDF, splitPDFPages, downloadPage, downloadAllPagesAsZip } from '@/lib/pdf-utils';
+import { toast } from 'sonner';
 
 export default function Home() {
-  return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+  const [pdfInfo, setPdfInfo] = useState<PDFInfo | null>(null);
+  const [processingState, setProcessingState] = useState<ProcessingState>({
+    status: 'idle',
+    progress: 0,
+  });
+  const [splitResult, setSplitResult] = useState<SplitResult | null>(null);
+  const [originalFile, setOriginalFile] = useState<File | null>(null);
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
+  const handleFileSelect = (file: File) => {
+    console.log('파일 선택됨:', file.name);
+    setOriginalFile(file);
+  };
+
+  const handlePDFInfoLoad = (info: PDFInfo) => {
+    setPdfInfo(info);
+    setProcessingState({ status: 'idle', progress: 0 });
+    setSplitResult(null);
+  };
+
+  const handleStartProcessing = async () => {
+    if (!originalFile) return;
+
+    try {
+      setProcessingState({ status: 'processing', progress: 0 });
+      
+      // 메모리 사용량 체크
+      if (originalFile.size > 30 * 1024 * 1024) { // 30MB 이상
+        toast.info('대용량 파일 처리 중입니다. 잠시만 기다려주세요...');
+      }
+      
+      // PDF 로드
+      const pdfDoc = await loadPDF(originalFile);
+      
+      // PDF 분할 (배치 처리로 메모리 최적화)
+      const pages = await splitPDFPages(pdfDoc, (progress) => {
+        setProcessingState(prev => ({ ...prev, progress }));
+      });
+      
+      // 결과 저장
+      setSplitResult({
+        pages,
+        fileName: originalFile.name
+      });
+      
+      setProcessingState({ status: 'completed', progress: 100 });
+      toast.success(`PDF 분할이 완료되었습니다! ${pages.length}개의 페이지가 생성되었습니다.`);
+    } catch (error) {
+      console.error('PDF 분할 중 오류:', error);
+      const errorMessage = error instanceof Error ? error.message : '알 수 없는 오류가 발생했습니다.';
+      setProcessingState({
+        status: 'error',
+        progress: 0,
+        message: errorMessage
+      });
+      toast.error(errorMessage);
+    }
+  };
+
+  const handleDownloadSelectedPages = (selectedPages: Uint8Array[], selectedIndices: number[]) => {
+    try {
+      selectedPages.forEach((pageBytes, index) => {
+        const originalIndex = selectedIndices[index];
+        downloadPage(pageBytes, splitResult!.fileName, originalIndex + 1);
+      });
+    } catch (error) {
+      console.error('선택된 페이지 다운로드 중 오류:', error);
+      toast.error('페이지 다운로드 중 오류가 발생했습니다.');
+    }
+  };
+
+  const handleDownloadAllAsZip = async () => {
+    if (!splitResult) return;
+    
+    try {
+      await downloadAllPagesAsZip(splitResult.pages, splitResult.fileName);
+      toast.success('ZIP 파일이 다운로드되었습니다.');
+    } catch (error) {
+      console.error('ZIP 다운로드 중 오류:', error);
+      const errorMessage = 'ZIP 파일 생성 중 오류가 발생했습니다.';
+      setProcessingState({
+        status: 'error',
+        progress: 0,
+        message: errorMessage
+      });
+      toast.error(errorMessage);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-800">
+      <div className="container mx-auto px-4 py-4 sm:py-6 lg:py-8">
+        <div className="max-w-4xl mx-auto">
+          {/* 헤더 */}
+          <header className="text-center mb-6 sm:mb-8">
+            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-gray-900 dark:text-white mb-2 sm:mb-4">
+              PDF 분할기
+            </h1>
+            <p className="text-sm sm:text-base lg:text-lg text-gray-600 dark:text-gray-300 max-w-2xl mx-auto px-4">
+              PDF 파일을 개별 페이지로 분할하여 다운로드하세요. 
+              간단하고 빠르게 PDF를 관리할 수 있습니다.
+            </p>
+            
+            {/* 사용법 안내 */}
+            <section className="mt-4 p-3 sm:p-4 bg-blue-50 dark:bg-blue-950/20 border border-blue-200 dark:border-blue-800 rounded-lg max-w-3xl mx-auto" aria-labelledby="usage-guide">
+              <h2 id="usage-guide" className="text-sm sm:text-base font-semibold text-blue-900 dark:text-blue-100 mb-2">
+                사용법 안내
+              </h2>
+              <ul className="text-xs sm:text-sm text-blue-800 dark:text-blue-200 space-y-1" role="list">
+                <li>• PDF 파일을 드래그하거나 클릭하여 업로드하세요</li>
+                <li>• 파일 크기는 최대 50MB까지 지원됩니다</li>
+                <li>• 암호화된 PDF는 지원하지 않습니다</li>
+                <li>• 분할 후 원하는 페이지만 선택하여 다운로드할 수 있습니다</li>
+              </ul>
+            </section>
+          </header>
+
+          {/* 메인 컨텐츠 */}
+          <main className="space-y-4 sm:space-y-6" role="main">
+            <FileUpload
+              onFileSelect={handleFileSelect}
+              onPDFInfoLoad={handlePDFInfoLoad}
+              disabled={processingState.status === 'processing'}
             />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+
+            <PDFProcessor
+              pdfInfo={pdfInfo}
+              processingState={processingState}
+              splitResult={splitResult}
+              onStartProcessing={handleStartProcessing}
+              onDownloadSelectedPages={handleDownloadSelectedPages}
+              onDownloadAllAsZip={handleDownloadAllAsZip}
+            />
+          </main>
+
+          {/* 푸터 */}
+          <footer className="mt-8 sm:mt-12 text-center text-xs sm:text-sm text-gray-500 dark:text-gray-400 px-4">
+            <p>PDF 분할기 - 간편하고 안전한 PDF 관리 도구</p>
+          </footer>
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
+      </div>
     </div>
   );
 }
