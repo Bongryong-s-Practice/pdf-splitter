@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card } from '@/components/ui/card';
 import { Upload, FileText, X } from 'lucide-react';
-import { validatePDFFile } from '@/lib/pdf-utils';
+import { validatePDFFile, loadPDFInfo } from '@/lib/pdf-utils';
 import { PDFInfo } from '@/types';
 
 interface FileUploadProps {
@@ -25,7 +25,6 @@ export function FileUpload({ onFileSelect, onPDFInfoLoad, disabled }: FileUpload
       validatePDFFile(file);
       
       // PDF 정보 로드
-      const { loadPDFInfo } = await import('@/lib/pdf-utils');
       const pdfInfo = await loadPDFInfo(file);
       
       setSelectedFile(file);

@@ -17,7 +17,6 @@ interface PageSelectorProps {
 
 export function PageSelector({
   pages,
-  fileName,
   onDownloadSelected,
   onDownloadAllAsZip,
   onReset,

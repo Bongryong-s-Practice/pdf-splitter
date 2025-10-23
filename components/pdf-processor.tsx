@@ -3,7 +3,7 @@
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import { FileText, Download, RotateCcw } from 'lucide-react';
+import { FileText, RotateCcw } from 'lucide-react';
 import { PDFInfo, ProcessingState, SplitResult } from '@/types';
 import { PageSelector } from './page-selector';
 
@@ -17,7 +17,6 @@ interface PDFProcessorProps {
 }
 
 export function PDFProcessor({
-  pdfInfo,
   processingState,
   splitResult,
   onDownloadSelectedPages,

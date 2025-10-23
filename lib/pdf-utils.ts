@@ -149,7 +149,7 @@ export function downloadPage(
   pageNumber: number
 ): void {
   try {
-    const blob = new Blob([pageBytes], { type: 'application/pdf' });
+    const blob = new Blob([pageBytes as BlobPart], { type: 'application/pdf' });
     const url = URL.createObjectURL(blob);
     
     const link = document.createElement('a');
@@ -160,7 +160,7 @@ export function downloadPage(
     document.body.removeChild(link);
     
     URL.revokeObjectURL(url);
-  } catch (error) {
+  } catch {
     throw new Error('페이지 다운로드에 실패했습니다. 브라우저 설정을 확인해주세요.');
   }
 }

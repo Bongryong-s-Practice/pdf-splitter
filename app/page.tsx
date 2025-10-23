@@ -15,11 +15,8 @@ export default function Home() {
     progress: 0,
   });
   const [splitResult, setSplitResult] = useState<SplitResult | null>(null);
-  const [originalFile, setOriginalFile] = useState<File | null>(null);
 
   const handleFileSelect = async (file: File) => {
-    console.log('파일 선택됨:', file.name);
-    setOriginalFile(file);
     
     // 파일 선택 즉시 처리 시작
     try {
@@ -96,7 +93,6 @@ export default function Home() {
     setPdfInfo(null);
     setProcessingState({ status: 'idle', progress: 0 });
     setSplitResult(null);
-    setOriginalFile(null);
   };
 
   return (
@@ -117,7 +113,7 @@ export default function Home() {
               <FileUpload
                 onFileSelect={handleFileSelect}
                 onPDFInfoLoad={handlePDFInfoLoad}
-                disabled={processingState.status === 'processing'}
+                disabled={false}
               />
             )}
 
