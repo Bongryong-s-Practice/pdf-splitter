@@ -104,7 +104,7 @@ export function PageSelector({
               className={`group relative border-2 rounded-lg p-3 cursor-pointer transition-all hover:shadow-md focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 ${
                 selectedPages.has(index)
                   ? 'border-primary bg-primary/5 shadow-md'
-                  : 'border-gray-200 hover:border-gray-300 dark:border-gray-700'
+                  : 'border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600'
               }`}
               onClick={() => handlePageToggle(index)}
               onKeyDown={(e) => {
@@ -130,8 +130,8 @@ export function PageSelector({
                 </div>
 
                 {/* 썸네일 영역 */}
-                <div className="w-full h-20 sm:h-24 bg-gray-100 dark:bg-gray-800 rounded-md flex items-center justify-center border">
-                  <FileText className="h-8 w-8 text-gray-400" aria-hidden="true" />
+                <div className="w-full h-20 sm:h-24 bg-gray-100 dark:bg-gray-800 rounded-md flex items-center justify-center border border-gray-200 dark:border-gray-700">
+                  <FileText className="h-8 w-8 text-gray-400 dark:text-gray-500" aria-hidden="true" />
                 </div>
 
                 {/* 페이지 번호 */}

@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { FileUpload } from '@/components/file-upload';
 import { PDFProcessor } from '@/components/pdf-processor';
+import { ThemeToggle } from '@/components/theme-toggle';
 import { PDFInfo, ProcessingState, SplitResult } from '@/types';
 import { loadPDF, splitPDFPages, downloadPage, downloadAllPagesAsZip } from '@/lib/pdf-utils';
 import { toast } from 'sonner';
@@ -103,7 +104,10 @@ export default function Home() {
       <div className="container mx-auto px-4 py-4 sm:py-6 lg:py-8">
         <div className="max-w-4xl mx-auto">
           {/* 헤더 */}
-          <header className="text-center mb-6 sm:mb-8">
+          <header className="text-center mb-6 sm:mb-8 relative">
+            <div className="absolute top-0 right-0">
+              <ThemeToggle />
+            </div>
             <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-gray-900 dark:text-white mb-2 sm:mb-4">
               PDF 분할기
             </h1>

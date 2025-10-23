@@ -106,8 +106,8 @@ export function PDFProcessor({
               </div>
             </div>
 
-            <div className="p-3 bg-green-50 border border-green-200 rounded-lg" role="status" aria-live="polite">
-              <p className="text-sm text-green-700">
+            <div className="p-3 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg" role="status" aria-live="polite">
+              <p className="text-sm text-green-700 dark:text-green-300">
                 PDF 분할이 완료되었습니다! {splitResult.pages.length}개의 페이지가 생성되었습니다.
               </p>
             </div>
