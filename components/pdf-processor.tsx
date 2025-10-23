@@ -89,9 +89,9 @@ export function PDFProcessor({
                 <FileText className="h-6 w-6 sm:h-8 sm:w-8" />
                 <h3 className="text-xl sm:text-2xl lg:text-3xl font-semibold">분할 완료</h3>
               </div>
-              <Button onClick={onReset} variant="outline" size="lg">
+              <Button onClick={onReset} variant="default" size="lg" className="bg-primary hover:bg-primary/90">
                 <RotateCcw className="h-5 w-5 mr-2" />
-                새 파일
+                새 PDF 파일 분할하기
               </Button>
             </div>
 
@@ -119,6 +119,7 @@ export function PDFProcessor({
           fileName={splitResult.fileName}
           onDownloadSelected={onDownloadSelectedPages}
           onDownloadAllAsZip={onDownloadAllAsZip}
+          onReset={onReset}
         />
       </div>
     );

@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Download, CheckSquare, Square, FileText } from 'lucide-react';
+import { Download, CheckSquare, Square, FileText, RotateCcw } from 'lucide-react';
 import { toast } from 'sonner';
 
 interface PageSelectorProps {
@@ -12,6 +12,7 @@ interface PageSelectorProps {
   fileName: string;
   onDownloadSelected: (selectedPages: Uint8Array[], selectedIndices: number[]) => void;
   onDownloadAllAsZip: () => void;
+  onReset: () => void;
 }
 
 export function PageSelector({
@@ -19,6 +20,7 @@ export function PageSelector({
   fileName,
   onDownloadSelected,
   onDownloadAllAsZip,
+  onReset,
 }: PageSelectorProps) {
   const [selectedPages, setSelectedPages] = useState<Set<number>>(new Set());
 
@@ -163,27 +165,42 @@ export function PageSelector({
         </div>
 
         {/* 다운로드 버튼들 */}
-        <div className="flex flex-col sm:flex-row space-y-3 sm:space-y-0 sm:space-x-4 pt-6 border-t">
-          <Button
-            onClick={handleDownloadSelected}
-            disabled={selectedPages.size === 0}
-            size="lg"
-            className="flex-1 h-12 sm:h-14"
-            aria-label={`선택된 ${selectedPages.size}개 페이지 다운로드`}
-          >
-            <Download className="h-5 w-5 mr-2" />
-            선택된 페이지 다운로드 ({selectedPages.size}개)
-          </Button>
-          <Button
-            onClick={onDownloadAllAsZip}
-            variant="outline"
-            size="lg"
-            className="flex-1 h-12 sm:h-14"
-            aria-label="모든 페이지를 ZIP 파일로 다운로드"
-          >
-            <Download className="h-5 w-5 mr-2" />
-            전체 ZIP 다운로드
-          </Button>
+        <div className="space-y-4 pt-6 border-t">
+          <div className="flex flex-col sm:flex-row space-y-3 sm:space-y-0 sm:space-x-4">
+            <Button
+              onClick={handleDownloadSelected}
+              disabled={selectedPages.size === 0}
+              size="lg"
+              className="flex-1 h-12 sm:h-14"
+              aria-label={`선택된 ${selectedPages.size}개 페이지 다운로드`}
+            >
+              <Download className="h-5 w-5 mr-2" />
+              선택된 페이지 다운로드 ({selectedPages.size}개)
+            </Button>
+            <Button
+              onClick={onDownloadAllAsZip}
+              variant="outline"
+              size="lg"
+              className="flex-1 h-12 sm:h-14"
+              aria-label="모든 페이지를 ZIP 파일로 다운로드"
+            >
+              <Download className="h-5 w-5 mr-2" />
+              전체 ZIP 다운로드
+            </Button>
+          </div>
+          
+          {/* 새 파일 분할 버튼 */}
+          <div className="flex justify-center">
+            <Button
+              onClick={onReset}
+              variant="default"
+              size="lg"
+              className="bg-primary hover:bg-primary/90 px-8"
+            >
+              <RotateCcw className="h-5 w-5 mr-2" />
+              새 PDF 파일 분할하기
+            </Button>
+          </div>
         </div>
       </div>
     </Card>
