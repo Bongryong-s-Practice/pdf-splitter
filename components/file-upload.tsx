@@ -69,7 +69,7 @@ export function FileUpload({ onFileSelect, onPDFInfoLoad, disabled }: FileUpload
   }, []);
 
   return (
-    <Card className="p-8 sm:p-12 lg:p-16 xl:p-20">
+    <Card className="p-8 sm:p-12 lg:p-16 xl:p-20 bg-background/70 backdrop-blur-sm">
       <div className="space-y-8 sm:space-y-12">
         <div className="text-center">
           <h3 className="text-2xl sm:text-3xl lg:text-4xl font-semibold mb-4 sm:mb-6">PDF 파일 업로드</h3>

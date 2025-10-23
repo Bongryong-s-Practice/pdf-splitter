@@ -100,7 +100,7 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-800 flex flex-col">
+    <div className="min-h-screen bg-gradient-to-br from-blue-100 to-indigo-200 dark:from-gray-900 dark:to-gray-800 flex flex-col">
       {/* 테마 토글 버튼 - 고정 위치 */}
       <div className="fixed top-4 right-4 z-50">
         <div className="bg-background/80 backdrop-blur-sm rounded-lg border border-border/50 p-1">
