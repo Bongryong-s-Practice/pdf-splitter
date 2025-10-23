@@ -69,20 +69,20 @@ export function FileUpload({ onFileSelect, onPDFInfoLoad, disabled }: FileUpload
   }, []);
 
   return (
-    <Card className="p-6 sm:p-8 lg:p-12">
-      <div className="space-y-6 sm:space-y-8">
+    <Card className="p-8 sm:p-12 lg:p-16 xl:p-20">
+      <div className="space-y-8 sm:space-y-12">
         <div className="text-center">
-          <h3 className="text-xl sm:text-2xl font-semibold mb-2 sm:mb-4">PDF 파일 업로드</h3>
-          <p className="text-sm sm:text-base text-muted-foreground px-2">
+          <h3 className="text-2xl sm:text-3xl lg:text-4xl font-semibold mb-4 sm:mb-6">PDF 파일 업로드</h3>
+          <p className="text-lg sm:text-xl text-muted-foreground px-2">
             PDF 파일을 드래그하여 놓거나 클릭하여 선택하세요
           </p>
         </div>
 
         <div
           className={`
-            border-2 border-dashed rounded-xl p-8 sm:p-12 lg:p-16 text-center transition-all duration-200
-            ${isDragOver ? 'border-primary bg-primary/5 scale-105' : 'border-muted-foreground/25'}
-            ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer hover:border-primary hover:bg-primary/5 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2'}
+            border-2 border-dashed rounded-2xl p-12 sm:p-16 lg:p-20 xl:p-24 text-center transition-all duration-300
+            ${isDragOver ? 'border-primary bg-primary/5 scale-105 shadow-lg' : 'border-muted-foreground/25'}
+            ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer hover:border-primary hover:bg-primary/5 hover:shadow-md focus:outline-none focus:ring-4 focus:ring-primary focus:ring-offset-4'}
           `}
           onDrop={handleDrop}
           onDragOver={handleDragOver}
@@ -108,15 +108,15 @@ export function FileUpload({ onFileSelect, onPDFInfoLoad, disabled }: FileUpload
             disabled={disabled}
           />
           
-          <div className="flex flex-col items-center space-y-4 sm:space-y-6">
-            <div className="p-4 sm:p-6 bg-primary/10 rounded-full">
-              <Upload className="h-8 w-8 sm:h-12 sm:w-12 text-primary" aria-hidden="true" />
+          <div className="flex flex-col items-center space-y-6 sm:space-y-8">
+            <div className="p-6 sm:p-8 bg-primary/10 rounded-full">
+              <Upload className="h-12 w-12 sm:h-16 sm:w-16 lg:h-20 lg:w-20 text-primary" aria-hidden="true" />
             </div>
-            <div className="space-y-2">
-              <p id="upload-instructions" className="text-base sm:text-lg font-medium">
+            <div className="space-y-3 sm:space-y-4">
+              <p id="upload-instructions" className="text-xl sm:text-2xl lg:text-3xl font-medium">
                 클릭하여 파일 선택 또는 드래그하여 놓기
               </p>
-              <p className="text-sm text-muted-foreground">
+              <p className="text-base sm:text-lg text-muted-foreground">
                 PDF 파일만 지원 (최대 50MB)
               </p>
             </div>

@@ -31,26 +31,26 @@ export function PDFProcessor({
   // 처리 중일 때만 진행률 표시
   if (isProcessing) {
     return (
-      <Card className="p-6 sm:p-8">
-        <div className="space-y-4 text-center">
-          <div className="flex items-center justify-center space-x-2">
-            <FileText className="h-5 w-5 sm:h-6 sm:w-6" />
-            <h3 className="text-lg sm:text-xl font-semibold">PDF 분할 중...</h3>
+      <Card className="p-8 sm:p-12 lg:p-16">
+        <div className="space-y-8 text-center">
+          <div className="flex items-center justify-center space-x-4">
+            <FileText className="h-8 w-8 sm:h-10 sm:w-10 lg:h-12 lg:w-12" />
+            <h3 className="text-2xl sm:text-3xl lg:text-4xl font-semibold">PDF 분할 중...</h3>
           </div>
           
-          <div className="space-y-3" role="status" aria-live="polite">
-            <div className="flex items-center justify-between text-sm sm:text-base">
+          <div className="space-y-6" role="status" aria-live="polite">
+            <div className="flex items-center justify-between text-lg sm:text-xl">
               <span>진행률</span>
-              <span aria-label={`진행률 ${processingState.progress}퍼센트`} className="font-medium">
+              <span aria-label={`진행률 ${processingState.progress}퍼센트`} className="font-bold text-2xl">
                 {processingState.progress}%
               </span>
             </div>
             <Progress 
               value={processingState.progress} 
-              className="w-full h-3" 
+              className="w-full h-4 lg:h-6" 
               aria-label={`PDF 분할 진행률: ${processingState.progress}%`}
             />
-            <p className="text-sm text-muted-foreground">
+            <p className="text-base sm:text-lg lg:text-xl text-muted-foreground">
               PDF 파일을 개별 페이지로 분할하고 있습니다...
             </p>
           </div>
@@ -62,15 +62,15 @@ export function PDFProcessor({
   // 에러 상태
   if (hasError) {
     return (
-      <Card className="p-6 sm:p-8">
-        <div className="space-y-4 text-center">
-          <div className="p-4 bg-destructive/10 border border-destructive/20 rounded-lg" role="alert" aria-live="assertive">
-            <p className="text-sm sm:text-base text-destructive">
+      <Card className="p-8 sm:p-12 lg:p-16">
+        <div className="space-y-8 text-center">
+          <div className="p-6 bg-destructive/10 border border-destructive/20 rounded-lg" role="alert" aria-live="assertive">
+            <p className="text-lg sm:text-xl lg:text-2xl text-destructive">
               {processingState.message || '처리 중 오류가 발생했습니다.'}
             </p>
           </div>
-          <Button onClick={onReset} variant="outline" className="w-full">
-            <RotateCcw className="h-4 w-4 mr-2" />
+          <Button onClick={onReset} variant="outline" size="lg" className="w-full">
+            <RotateCcw className="h-5 w-5 mr-2" />
             다시 시도
           </Button>
         </div>
@@ -81,33 +81,33 @@ export function PDFProcessor({
   // 완료 상태 - 썸네일 그리드 표시
   if (isCompleted && splitResult) {
     return (
-      <div className="space-y-4 sm:space-y-6">
-        <Card className="p-4 sm:p-6">
-          <div className="space-y-3 sm:space-y-4">
+      <div className="space-y-6 sm:space-y-8">
+        <Card className="p-6 sm:p-8 lg:p-12">
+          <div className="space-y-6 sm:space-y-8">
             <div className="flex items-center justify-between">
-              <div className="flex items-center space-x-2">
-                <FileText className="h-4 w-4 sm:h-5 sm:w-5" />
-                <h3 className="text-base sm:text-lg font-semibold">분할 완료</h3>
+              <div className="flex items-center space-x-3">
+                <FileText className="h-6 w-6 sm:h-8 sm:w-8" />
+                <h3 className="text-xl sm:text-2xl lg:text-3xl font-semibold">분할 완료</h3>
               </div>
-              <Button onClick={onReset} variant="outline" size="sm">
-                <RotateCcw className="h-4 w-4 mr-2" />
+              <Button onClick={onReset} variant="outline" size="lg">
+                <RotateCcw className="h-5 w-5 mr-2" />
                 새 파일
               </Button>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 text-xs sm:text-sm">
-              <div className="space-y-1">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 text-sm sm:text-base lg:text-lg">
+              <div className="space-y-2">
                 <span className="text-muted-foreground">파일명:</span>
                 <p className="font-medium truncate">{splitResult.fileName}</p>
               </div>
-              <div className="space-y-1">
+              <div className="space-y-2">
                 <span className="text-muted-foreground">생성된 페이지:</span>
                 <p className="font-medium">{splitResult.pages.length}개</p>
               </div>
             </div>
 
-            <div className="p-3 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg" role="status" aria-live="polite">
-              <p className="text-sm text-green-700 dark:text-green-300">
+            <div className="p-4 sm:p-6 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg" role="status" aria-live="polite">
+              <p className="text-base sm:text-lg lg:text-xl text-green-700 dark:text-green-300">
                 PDF 분할이 완료되었습니다! {splitResult.pages.length}개의 페이지가 생성되었습니다.
               </p>
             </div>

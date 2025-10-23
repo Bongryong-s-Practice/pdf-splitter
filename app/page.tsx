@@ -100,25 +100,19 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-800">
-      <div className="container mx-auto px-4 py-4 sm:py-6 lg:py-8">
-        <div className="max-w-4xl mx-auto">
-          {/* 헤더 */}
-          <header className="text-center mb-6 sm:mb-8 relative">
-            <div className="absolute top-0 right-0">
-              <ThemeToggle />
-            </div>
-            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-gray-900 dark:text-white mb-2 sm:mb-4">
-              PDF 분할기
-            </h1>
-            <p className="text-sm sm:text-base lg:text-lg text-gray-600 dark:text-gray-300 max-w-2xl mx-auto px-4">
-              PDF 파일을 개별 페이지로 분할하여 다운로드하세요. 
-              간단하고 빠르게 PDF를 관리할 수 있습니다.
-            </p>
-          </header>
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-800 flex flex-col">
+      {/* 테마 토글 버튼 - 고정 위치 */}
+      <div className="fixed top-4 right-4 z-50">
+        <div className="bg-background/80 backdrop-blur-sm rounded-lg border border-border/50 p-1">
+          <ThemeToggle />
+        </div>
+      </div>
 
-          {/* 메인 컨텐츠 */}
-          <main className="space-y-4 sm:space-y-6" role="main">
+      {/* 메인 컨텐츠 - 전체 화면 활용 */}
+      <div className="flex-1 flex flex-col justify-center px-4 py-8 sm:px-6 lg:px-8">
+        <div className="max-w-6xl mx-auto w-full">
+          {/* 메인 컨텐츠 영역 */}
+          <div className="space-y-6 sm:space-y-8" role="main">
             {!pdfInfo && processingState.status === 'idle' && (
               <FileUpload
                 onFileSelect={handleFileSelect}
@@ -135,12 +129,7 @@ export default function Home() {
               onDownloadAllAsZip={handleDownloadAllAsZip}
               onReset={handleReset}
             />
-          </main>
-
-          {/* 푸터 */}
-          <footer className="mt-8 sm:mt-12 text-center text-xs sm:text-sm text-gray-500 dark:text-gray-400 px-4">
-            <p>PDF 분할기 - 간편하고 안전한 PDF 관리 도구</p>
-          </footer>
+          </div>
         </div>
       </div>
     </div>
